@@ -13,6 +13,18 @@ It is packed into **both** the mod jar and `PhantomClient.exe`, so they always a
 }
 ```
 
+## Branches
+
+| Branch | Minecraft | Fabric Loader | Fabric API | Toolchain |
+|---|---|---|---|---|
+| `main` | 1.21.1 | ≥ 0.16.14 | 0.116.18+1.21.1 | Gradle 8.14, Loom 1.11 |
+| `mc-1.21.11` | **1.21.11** | ≥ 0.18.1 | 0.141.6+1.21.11 | Gradle 9.2, Loom 1.14, access widener |
+
+The 1.21.11 port moves rendering to the 1.21.5+ pipeline API (custom see-through `RenderPipeline`s,
+GUI render states, `HudElementRegistry`, `WorldRenderEvents.END_MAIN`), the 1.21.9+ input records
+(`KeyInput`, `Click`, `CharInput`), `PlayerInput`/movement vectors, and NoSlow's new injection point
+(`ClientPlayerEntity#applyMovementSpeedFactors`). In-game self-test on 1.21.11: 16/16.
+
 ## Matrix
 
 | Phantom | Minecraft | Fabric Loader | Fabric API modules (nested) | Java | Mappings | Status |

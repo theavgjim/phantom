@@ -67,7 +67,9 @@ public final class Ui {
     }
 
     /** Draws deferred (popup) content above everything, then publishes this frame's hit areas. */
-    public void end() {
+    public void end(DrawContext ctx) {
+        // Popups and tooltips go on a new GUI layer so they cover text drawn earlier in the frame.
+        if (!deferred.isEmpty()) dev.phantom.integration.render.Render2D.newLayer(ctx);
         modalDrawing = true;
         for (Runnable r : new ArrayList<>(deferred)) r.run();
         modalDrawing = false;
@@ -126,12 +128,10 @@ public final class Ui {
             y2 = Math.min(y2, parent[3]);
         }
         clips.push(new float[]{x1, y1, x2, y2});
-        ctx.draw();
         ctx.enableScissor((int) Math.floor(x1), (int) Math.floor(y1), (int) Math.ceil(Math.max(x1, x2)), (int) Math.ceil(Math.max(y1, y2)));
     }
 
     public void popClip(DrawContext ctx) {
-        ctx.draw();
         ctx.disableScissor();
         clips.pop();
     }

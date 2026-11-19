@@ -15,6 +15,8 @@ public final class Hooks {
     static Highlight highlight;
     static NoSlow noSlow;
     static Zoom zoom;
+    /** Field of view of the last world frame (GameRendererMixin), for 2D projection. */
+    public static volatile float lastFov = 70f;
 
     private Hooks() {
     }

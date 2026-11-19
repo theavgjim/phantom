@@ -39,7 +39,7 @@ public final class KeyHandler {
 
     static final class InputUtilCompat {
         static boolean isF3Held(MinecraftClient mc) {
-            return net.minecraft.client.util.InputUtil.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_F3);
+            return net.minecraft.client.util.InputUtil.isKeyPressed(mc.getWindow(), GLFW.GLFW_KEY_F3);
         }
     }
 }

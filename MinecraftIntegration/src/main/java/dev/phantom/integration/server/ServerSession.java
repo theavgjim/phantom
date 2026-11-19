@@ -61,7 +61,7 @@ public final class ServerSession {
             kind = mc.getServer() != null && mc.getServer().isRemote() ? Kind.LAN_HOST : Kind.SINGLEPLAYER;
             address = kind == Kind.LAN_HOST ? "lan-host" : "singleplayer";
             name = mc.getServer() != null ? mc.getServer().getSaveProperties().getLevelName() : "Singleplayer";
-            version = SharedConstants.getGameVersion().getName();
+            version = SharedConstants.getGameVersion().name();
             serverProtocol = SharedConstants.getProtocolVersion();
             profile = null;
             LOG.info("Joined {} '{}'", kind == Kind.LAN_HOST ? "own LAN world" : "singleplayer world", name);

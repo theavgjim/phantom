@@ -45,6 +45,6 @@ public final class Esp extends ClientModule {
 
     static Box lerpedBox(Entity entity, float tickDelta) {
         Vec3d lerp = entity.getLerpedPos(tickDelta);
-        return entity.getBoundingBox().offset(lerp.subtract(entity.getPos()));
+        return entity.getBoundingBox().offset(lerp.subtract(entity.getEntityPos()));
     }
 }

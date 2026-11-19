@@ -42,7 +42,7 @@ public final class Reach extends ClientModule {
             // Same test vanilla uses: distance from the eye to the closest point of the hitbox.
             if (box.squaredMagnitude(eye) <= range * range) {
                 Vec3d lerp = le.getLerpedPos(e.tickDelta);
-                e.renderer.box(box.offset(lerp.subtract(le.getPos())), inRangeColor.argb());
+                e.renderer.box(box.offset(lerp.subtract(le.getEntityPos())), inRangeColor.argb());
             }
         }
     }

@@ -66,7 +66,7 @@ public final class ReconnectHandler {
             String v = info != null && info.version != null && !info.version.getString().isBlank()
                     ? info.version.getString() : "a different Minecraft version";
             Text hint = Text.literal("This server runs " + v + ". Phantom supports Minecraft "
-                    + SharedConstants.getGameVersion().getName() + " (or servers with ViaVersion).").formatted(Formatting.GOLD);
+                    + SharedConstants.getGameVersion().name() + " (or servers with ViaVersion).").formatted(Formatting.GOLD);
             TextWidget tw = new TextWidget(0, y + 26, width, 12, hint, mc.textRenderer);
             Screens.getButtons(screen).add(tw);
         }

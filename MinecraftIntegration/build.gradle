@@ -27,6 +27,7 @@ repositories {
 }
 
 loom {
+    accessWidenerPath = file('src/main/resources/phantom.accesswidener')
     runs {
         client {
             client()

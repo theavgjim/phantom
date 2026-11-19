@@ -24,12 +24,12 @@ public final class AutoTool extends ClientModule {
         boolean mining = mc.options.attackKey.isPressed() && mc.crosshairTarget != null
                 && mc.crosshairTarget.getType() == HitResult.Type.BLOCK;
         if (!mining) {
-            if (switchBack.isOn() && previousSlot >= 0) p.getInventory().selectedSlot = previousSlot;
+            if (switchBack.isOn() && previousSlot >= 0) p.getInventory().setSelectedSlot(previousSlot);
             previousSlot = -1;
             return;
         }
         BlockState state = mc.world.getBlockState(((BlockHitResult) mc.crosshairTarget).getBlockPos());
-        int best = p.getInventory().selectedSlot;
+        int best = p.getInventory().getSelectedSlot();
         float bestSpeed = p.getInventory().getStack(best).getMiningSpeedMultiplier(state);
         for (int i = 0; i < 9; i++) {
             float s = p.getInventory().getStack(i).getMiningSpeedMultiplier(state);
@@ -38,9 +38,9 @@ public final class AutoTool extends ClientModule {
                 best = i;
             }
         }
-        if (best != p.getInventory().selectedSlot) {
-            if (previousSlot < 0) previousSlot = p.getInventory().selectedSlot;
-            p.getInventory().selectedSlot = best;
+        if (best != p.getInventory().getSelectedSlot()) {
+            if (previousSlot < 0) previousSlot = p.getInventory().getSelectedSlot();
+            p.getInventory().setSelectedSlot(best);
         }
     }
 }

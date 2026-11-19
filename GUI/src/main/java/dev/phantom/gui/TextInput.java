@@ -1,7 +1,6 @@
 package dev.phantom.gui;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Consumer;
@@ -30,7 +29,7 @@ public final class TextInput {
         switch (key) {
             case GLFW.GLFW_KEY_BACKSPACE -> {
                 if (!text.isEmpty()) {
-                    if (Screen.hasControlDown()) {
+                    if ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0) {
                         String t = text.stripTrailing();
                         int i = Math.max(t.lastIndexOf(' '), t.lastIndexOf(','));
                         text = i < 0 ? "" : t.substring(0, i + 1);
@@ -46,7 +45,7 @@ public final class TextInput {
                 return true;
             }
             case GLFW.GLFW_KEY_V -> {
-                if (Screen.hasControlDown()) {
+                if ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0) {
                     String clip = MinecraftClient.getInstance().keyboard.getClipboard().replaceAll("[\\r\\n\\t]", " ");
                     set(text + clip);
                     onChange.accept(text);

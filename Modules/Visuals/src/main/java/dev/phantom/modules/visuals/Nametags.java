@@ -59,9 +59,9 @@ public final class Nametags extends ClientModule {
             int w = Render2D.width(name) + Render2D.width(hp) + Render2D.width(dist);
             float s = scale.getFloat();
 
-            ctx.getMatrices().push();
-            ctx.getMatrices().translate(screen[0], screen[1], 0);
-            ctx.getMatrices().scale(s, s, 1);
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate(screen[0], screen[1]);
+            ctx.getMatrices().scale(s, s);
             float x = -w / 2f - 4, y = -12;
             Render2D.roundedRect(ctx, x, y, w + 8, 12, 3, Colors.withAlpha(theme.background(), 170));
             Render2D.rect(ctx, x + 2, y + 11, w + 4, 1, EspColors.of(entry.kind()));
@@ -73,7 +73,7 @@ public final class Nametags extends ClientModule {
                 tx += Render2D.width(hp);
             }
             if (!dist.isEmpty()) Render2D.text(ctx, dist, tx, y + 2, theme.textDim(), true);
-            ctx.getMatrices().pop();
+            ctx.getMatrices().popMatrix();
         }
     }
 }

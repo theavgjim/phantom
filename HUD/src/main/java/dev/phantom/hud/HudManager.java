@@ -60,9 +60,9 @@ public final class HudManager {
             e.screenW = w;
             e.screenH = h;
             boolean right = x + w / 2 > sw / 2;
-            ctx.getMatrices().push();
-            ctx.getMatrices().translate(x, y, 0);
-            ctx.getMatrices().scale(s, s, 1);
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate(x, y);
+            ctx.getMatrices().scale(s, s);
             try {
                 if (editor && !e.visible.isOn()) {
                     // Hidden elements are drawn faintly in the editor so they can be re-enabled.
@@ -74,7 +74,7 @@ public final class HudManager {
             } catch (RuntimeException ex) {
                 if (failed.add(e.id())) org.slf4j.LoggerFactory.getLogger("Phantom/HUD").error("HUD element {} failed", e.id(), ex);
             } finally {
-                ctx.getMatrices().pop();
+                ctx.getMatrices().popMatrix();
             }
         }
     }

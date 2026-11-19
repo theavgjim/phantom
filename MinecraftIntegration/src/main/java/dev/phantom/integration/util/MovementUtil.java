@@ -11,12 +11,12 @@ public final class MovementUtil {
     }
 
     public static boolean isMoving(ClientPlayerEntity p) {
-        return p.input != null && (p.input.movementForward != 0 || p.input.movementSideways != 0);
+        return p.input != null && (p.input.getMovementInput().y != 0 || p.input.getMovementInput().x != 0);
     }
 
     /** Horizontal unit vector of the current movement input, rotated by the player's yaw. */
     public static Vec3d inputDirection(ClientPlayerEntity p) {
-        float f = p.input.movementForward, s = p.input.movementSideways;
+        float f = p.input.getMovementInput().y, s = p.input.getMovementInput().x;
         if (f == 0 && s == 0) return Vec3d.ZERO;
         double yaw = Math.toRadians(p.getYaw());
         double x = s * Math.cos(yaw) - f * Math.sin(yaw);

@@ -44,10 +44,10 @@ public final class NotificationsElement extends ScreenElement {
             float vis = Math.min(in, out);
             float y = bottom ? height - (i + 1) * (H + GAP) + GAP : i * (H + GAP);
             float slide = (1 - vis) * (W + 10) * (right ? 1 : -1);
-            ctx.getMatrices().push();
-            ctx.getMatrices().translate(slide, 0, 0);
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate(slide, 0);
             drawToast(ctx, y, t.title, t.message, t.kind, vis, 1 - life);
-            ctx.getMatrices().pop();
+            ctx.getMatrices().popMatrix();
         }
     }
 

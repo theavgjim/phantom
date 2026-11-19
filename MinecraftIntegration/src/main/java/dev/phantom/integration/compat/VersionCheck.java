@@ -16,7 +16,7 @@ public final class VersionCheck {
     }
 
     public static Report run(Logger log) {
-        String mc = SharedConstants.getGameVersion().getName();
+        String mc = SharedConstants.getGameVersion().name();
         String loader = FabricLoader.getInstance().getModContainer("fabricloader")
                 .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse(null);
         int java = Runtime.version().feature();

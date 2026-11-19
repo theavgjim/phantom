@@ -33,9 +33,9 @@ import dev.phantom.integration.world.TargetTracker;
 import dev.phantom.modules.misc.NotificationsModule;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -168,8 +168,9 @@ public final class PhantomClient {
         reconnect.register();
 
         ClientTickEvents.START_CLIENT_TICK.register(c -> onTick());
-        WorldRenderEvents.LAST.register(this::onWorldRender);
-        HudRenderCallback.EVENT.register(this::onHudRender);
+        WorldRenderEvents.END_MAIN.register(this::onWorldRender);
+        // Drawn after every vanilla HUD element (including chat).
+        HudElementRegistry.addLast(net.minecraft.util.Identifier.of("phantom", "hud"), this::onHudRender);
         ClientLifecycleEvents.CLIENT_STOPPING.register(c -> shutdown());
         if (!versionReport.result().compatible()) {
             mc.execute(() -> notifications.push("Version", versionReport.result().message(), Notifications.Kind.ERROR));
@@ -259,18 +260,18 @@ public final class PhantomClient {
         long now = System.nanoTime();
         float frameTime = (now - lastFrameNanos) / 1_000_000_000f;
         lastFrameNanos = now;
-        var cam = context.camera();
-        projection.capture(context.positionMatrix(), context.projectionMatrix(), cam.getPos());
+        var cam = mc.gameRenderer.getCamera();
+        projection.capture(cam, Hooks.lastFov);
         if (!core.events().hasListeners(Render3DEvent.class)) return;
 
         perf.begin(PerfMonitor.Section.WORLD);
         try {
-            render3d.begin(cam.getPos(), context.positionMatrix());
+            render3d.begin(context.matrices(), cam.getCameraPos());
             Render3DEvent e = Render3DEvent.INSTANCE;
             e.renderer = render3d;
             e.camera = cam;
-            e.cameraPos = cam.getPos();
-            e.tickDelta = context.tickCounter().getTickDelta(true);
+            e.cameraPos = cam.getCameraPos();
+            e.tickDelta = mc.getRenderTickCounter().getTickProgress(true);
             e.frameTime = frameTime;
             core.events().post(e);
             render3d.flush();
@@ -283,7 +284,7 @@ public final class PhantomClient {
 
     private void onHudRender(DrawContext ctx, RenderTickCounter counter) {
         if (mc.options.hudHidden) return;
-        float tickDelta = counter.getTickDelta(true);
+        float tickDelta = counter.getTickProgress(true);
         // Vanilla HUD layers (chat in particular) leave depth behind at high GUI z. Phantom flushes its
         // own batches with depth testing off (Render2D.flush) so its text can never be occluded.
         perf.begin(PerfMonitor.Section.HUD);

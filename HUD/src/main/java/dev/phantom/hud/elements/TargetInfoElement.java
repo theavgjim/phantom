@@ -71,7 +71,7 @@ public final class TargetInfoElement extends ScreenElement {
         }
         // ...then textures and text, so nothing drawn afterwards can cover them.
         if (face) {
-            PlayerSkinDrawer.draw(ctx, ((AbstractClientPlayerEntity) t).getSkinTextures(), 5, 5, 28);
+            PlayerSkinDrawer.draw(ctx, ((AbstractClientPlayerEntity) t).getSkin(), 5, 5, 28);
         } else {
             String letter = t.getName().getString().substring(0, 1).toUpperCase(Locale.ROOT);
             Render2D.centeredText(ctx, letter, 19, 15, style.accent(0), false);

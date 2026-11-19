@@ -86,7 +86,7 @@ public final class HudEditorScreen extends Screen {
 
         drawToolbar(ctx, t);
         if (selected != null) drawPanel(ctx, t);
-        ui.end();
+        ui.end(ctx);
     }
 
     private void drawToolbar(DrawContext ctx, Theme t) {
@@ -139,7 +139,9 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+        double mx = click.x(), my = click.y();
+        int button = click.button();
         ui.focus = null;
         if (ui.click(mx, my, button)) return true;
         ScreenElement e = pick(mx, my);
@@ -159,7 +161,8 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    public boolean mouseDragged(net.minecraft.client.gui.Click click, double dx, double dy) {
+        double mx = click.x(), my = click.y();
         if (ui.drag != null) {
             ui.drag.onDrag(mx, my);
             return true;
@@ -189,7 +192,7 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    public boolean mouseReleased(net.minecraft.client.gui.Click click) {
         dragging = null;
         ui.drag = null;
         guideX = guideY = -1;
@@ -204,7 +207,8 @@ public final class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        int keyCode = input.key(), modifiers = input.modifiers();
         if (ui.focus != null) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
                 ui.focus = null;
@@ -216,15 +220,17 @@ public final class HudEditorScreen extends Screen {
             selected.visible.toggle();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean charTyped(net.minecraft.client.input.CharInput input) {
+        if (!input.isValidChar()) return false;
+        char chr = input.asString().charAt(0);
         if (ui.focus != null) {
             ui.focus.charTyped(chr);
             return true;
         }
-        return super.charTyped(chr, modifiers);
+        return super.charTyped(input);
     }
 }

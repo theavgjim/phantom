@@ -28,7 +28,10 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.rule.GameRules;
+import net.minecraft.resource.featuretoggle.FeatureFlags;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.text.Text;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPresets;
 import net.minecraft.world.level.LevelInfo;
@@ -65,7 +68,7 @@ public final class SelfTest implements ClientModInitializer {
     }
 
     private void shot(MinecraftClient mc, String name) {
-        ScreenshotRecorder.saveScreenshot(mc.runDirectory, name + ".png", mc.getFramebuffer(), t -> {
+        ScreenshotRecorder.saveScreenshot(mc.runDirectory, name + ".png", mc.getFramebuffer(), 1, t -> {
         });
     }
 
@@ -134,10 +137,10 @@ public final class SelfTest implements ClientModInitializer {
             }
             case 2 -> {
                 LevelInfo info = new LevelInfo("PhantomSelfTest", GameMode.CREATIVE, false, Difficulty.EASY, true,
-                        new GameRules(), DataConfiguration.SAFE_MODE);
+                        new GameRules(FeatureFlags.VANILLA_FEATURES), DataConfiguration.SAFE_MODE);
                 mc.createIntegratedServerLoader().createAndStart("phantom-selftest-" + System.currentTimeMillis(), info,
                         new GeneratorOptions(42L, false, false),
-                        drm -> drm.get(RegistryKeys.WORLD_PRESET).entryOf(WorldPresets.FLAT).value().createDimensionsRegistryHolder(),
+                        lookup -> lookup.getOrThrow(RegistryKeys.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createDimensionsRegistryHolder(),
                         new TitleScreen());
                 stage = 3;
             }
@@ -323,7 +326,7 @@ public final class SelfTest implements ClientModInitializer {
                 if (!waitFor(mc.currentScreen instanceof DisconnectedScreen, 400, "kick -> disconnect screen")) return;
                 ButtonWidget reconnect = findButton(mc.currentScreen, "Reconnect to");
                 check("mp: reconnect button on disconnect screen", reconnect != null, reconnect == null ? "missing" : reconnect.getMessage().getString());
-                if (reconnect != null) reconnect.onPress();
+                if (reconnect != null) reconnect.onPress(new KeyInput(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0));
                 stage = 27;
             }
             case 27 -> {
@@ -446,8 +449,8 @@ public final class SelfTest implements ClientModInitializer {
     }
 
     private static void leaveWorld(MinecraftClient mc) {
-        if (mc.world != null) mc.world.disconnect();
-        mc.disconnect(new TitleScreen());
+        if (mc.world != null) mc.world.disconnect(Text.literal("Phantom self-test"));
+        mc.disconnect(new TitleScreen(), false);
     }
 
     private static ButtonWidget findButton(Screen screen, String prefix) {

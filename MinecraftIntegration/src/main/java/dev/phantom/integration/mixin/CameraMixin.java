@@ -4,7 +4,7 @@ import dev.phantom.integration.Hooks;
 import dev.phantom.modules.visuals.Freecam;
 import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +21,7 @@ public abstract class CameraMixin {
     protected abstract void setRotation(float yaw, float pitch);
 
     @Inject(method = "update", at = @At("TAIL"))
-    private void phantom$freecam(BlockView area, Entity focused, boolean thirdPerson, boolean inverseView,
+    private void phantom$freecam(World area, Entity focused, boolean thirdPerson, boolean inverseView,
                                  float tickDelta, CallbackInfo ci) {
         Freecam fc = Hooks.activeFreecam();
         if (fc == null) return;

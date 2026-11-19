@@ -17,7 +17,7 @@ public final class ServerInfoElement extends ScreenElement {
     private final BooleanSetting perf = add(new BooleanSetting("Phantom Cost", "Time Phantom adds per frame", false));
 
     public ServerInfoElement() {
-        super("server", "Server Info", 0.004, 0.11, true);
+        super("server", "Server Info", 0.004, 0.145, true);
     }
 
     @Override

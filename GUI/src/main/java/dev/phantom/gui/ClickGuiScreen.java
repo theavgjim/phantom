@@ -148,7 +148,7 @@ public final class ClickGuiScreen extends Screen {
                 : "Changes are saved automatically";
         Render2D.text(ctx, hint, cx, wy + wh - 13, ui.c(Colors.withAlpha(t.textDim(), 160)), false, 0.75f);
 
-        ui.end();
+        ui.end(ctx);
     }
 
     private void drawSidebar(DrawContext ctx, Theme t, float side) {
@@ -409,7 +409,9 @@ public final class ClickGuiScreen extends Screen {
     // ------------------------------------------------------------------ input
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+        double mouseX = click.x(), mouseY = click.y();
+        int button = click.button();
         if (closing) return true;
         ui.listening = null;
         TextInput before = ui.focus;
@@ -422,18 +424,19 @@ public final class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+    public boolean mouseDragged(net.minecraft.client.gui.Click click, double dx, double dy) {
+        double mouseX = click.x(), mouseY = click.y();
         if (ui.drag != null) {
             ui.drag.onDrag(mouseX, mouseY);
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dx, dy);
+        return super.mouseDragged(click, dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(net.minecraft.client.gui.Click click) {
         ui.drag = null;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(click);
     }
 
     @Override
@@ -446,7 +449,8 @@ public final class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+        int keyCode = input.key(), modifiers = input.modifiers();
         if (ui.listening instanceof Module) {
             bindListening(keyCode);
             return true;
@@ -463,7 +467,7 @@ public final class ClickGuiScreen extends Screen {
             return true;
         }
         // Ctrl+F focuses search; typing anywhere also starts a search.
-        if (keyCode == GLFW.GLFW_KEY_F && hasControlDown()) {
+        if (keyCode == GLFW.GLFW_KEY_F && input.hasCtrl()) {
             section = Section.MODULES;
             ui.focus = search;
             return true;
@@ -472,11 +476,13 @@ public final class ClickGuiScreen extends Screen {
             close();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean charTyped(net.minecraft.client.input.CharInput input) {
+        if (!input.isValidChar()) return false;
+        char chr = input.asString().charAt(0);
         if (ui.focus != null) {
             ui.focus.charTyped(chr);
             return true;
@@ -486,7 +492,7 @@ public final class ClickGuiScreen extends Screen {
             search.charTyped(chr);
             return true;
         }
-        return super.charTyped(chr, modifiers);
+        return super.charTyped(input);
     }
 
     private void bindListening(int keyCode) {

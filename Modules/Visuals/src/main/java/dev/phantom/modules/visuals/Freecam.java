@@ -33,7 +33,7 @@ public final class Freecam extends ClientModule {
             setEnabled(false);
             return;
         }
-        Vec3d pos = mc.gameRenderer.getCamera().getPos();
+        Vec3d pos = mc.gameRenderer.getCamera().getCameraPos();
         x = px = pos.x;
         y = py = pos.y;
         z = pz = pos.z;

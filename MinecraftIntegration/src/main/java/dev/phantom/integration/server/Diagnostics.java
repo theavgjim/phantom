@@ -17,7 +17,7 @@ public final class Diagnostics {
         ServerSession s = c.session();
         StringBuilder sb = new StringBuilder();
         sb.append("Phantom Client ").append(c.core().version())
-                .append(" | Minecraft ").append(SharedConstants.getGameVersion().getName())
+                .append(" | Minecraft ").append(SharedConstants.getGameVersion().name())
                 .append(" (protocol ").append(SharedConstants.getProtocolVersion()).append(")\n");
         sb.append("Context: ").append(c.guard().context()).append(" (").append(s.kind()).append(")\n");
         if (s.isRemote()) {

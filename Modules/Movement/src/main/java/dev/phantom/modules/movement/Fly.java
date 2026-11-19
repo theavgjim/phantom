@@ -67,7 +67,7 @@ public final class Fly extends ClientModule {
             p.getAbilities().setFlySpeed(0.05f * speed.getFloat());
         } else {
             double s = speed.getDouble() * 0.5;
-            double v = (p.input.jumping ? s : 0) - (p.input.sneaking ? s : 0);
+            double v = (p.input.playerInput.jump() ? s : 0) - (p.input.playerInput.sneak() ? s : 0);
             Vec3d dir = MovementUtil.inputDirection(p);
             p.setVelocity(dir.x * s, v, dir.z * s);
         }
