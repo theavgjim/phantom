@@ -33,6 +33,20 @@ profiles and 26 modules across Combat, Visuals, Movement, Player and Misc.
 
 See [Documentation/INSTALLATION.md](Documentation/INSTALLATION.md) for details and troubleshooting.
 
+## Run it straight from a terminal
+
+With Git and Java 21 installed, this opens Minecraft 1.21.11 with Phantom in a window (offline test
+player, for singleplayer/LAN):
+
+```bash
+git clone -b mc-1.21.11 https://github.com/theavgjim/phantom.git
+cd phantom
+./gradlew runClient        # Windows: gradlew.bat runClient
+```
+
+On a machine without a screen (e.g. a cloud session), `tools/play-cloud.sh` runs the game on a virtual
+display and serves it as a web page on port 6080 (noVNC).
+
 ## Building
 
 | Platform | Command | Produces |
