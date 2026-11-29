@@ -167,8 +167,25 @@ public final class SelfTest implements ClientModInitializer {
                 cmd(mc, "setblock 3 -61 6 ancient_debris");
                 mc.player.setYaw(0);
                 mc.player.setPitch(15);
-                stage = 5;
+                stage = Boolean.getBoolean("phantom.selftest.realKeys") ? 50 : 5;
                 wait = 30;
+            }
+            // Real keyboard path: an external tool presses Right Shift through the X server.
+            case 50 -> {
+                Files.writeString(Path.of(mc.runDirectory.getPath(), "awaiting-key"), "Right Shift");
+                keyWaitStart = System.currentTimeMillis();
+                stage = 51;
+            }
+            case 51 -> {
+                boolean opened = mc.currentScreen instanceof ClickGuiScreen;
+                if (!opened && System.currentTimeMillis() - keyWaitStart < 20_000) return;
+                check("real Right Shift opens ClickGUI", opened, opened ? "opened via GLFW key event"
+                        : "no ClickGUI after 20 s (screen=" + (mc.currentScreen == null ? "none" : mc.currentScreen.getClass().getSimpleName()) + ")");
+                Files.deleteIfExists(Path.of(mc.runDirectory.getPath(), "awaiting-key"));
+                if (opened) shot(mc, "00-real-key-clickgui");
+                mc.setScreen(null);
+                stage = 5;
+                wait = 10;
             }
             case 5 -> {
                 enable("ESP", "Tracers", "Nametags", "StorageESP", "BlockESP", "Highlight", "DistanceIndicators", "Reach", "Fullbright");
@@ -421,6 +438,7 @@ public final class SelfTest implements ClientModInitializer {
     private static final String OLD = System.getProperty("phantom.selftest.oldServer");
     private static final String CONSOLE = System.getProperty("phantom.selftest.consoleFile");
     private long stableSince;
+    private long keyWaitStart;
     private int waited;
 
     /** Waits for a condition; on timeout records a failure and jumps to the report. */

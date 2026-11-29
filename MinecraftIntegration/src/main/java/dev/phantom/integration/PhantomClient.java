@@ -166,6 +166,15 @@ public final class PhantomClient {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> onMainThread(this::onJoin));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> onMainThread(session::onDisconnect));
         reconnect.register();
+        // A "Phantom" button on the title screen and pause menu: the ClickGUI is always one click away.
+        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (screen instanceof net.minecraft.client.gui.screen.TitleScreen
+                    || screen instanceof net.minecraft.client.gui.screen.GameMenuScreen) {
+                net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(
+                        net.minecraft.client.gui.widget.ButtonWidget.builder(net.minecraft.text.Text.literal("Phantom"),
+                                b -> client.setScreen(new dev.phantom.gui.ClickGuiScreen())).dimensions(4, 4, 64, 20).build());
+            }
+        });
 
         ClientTickEvents.START_CLIENT_TICK.register(c -> onTick());
         WorldRenderEvents.END_MAIN.register(this::onWorldRender);
@@ -223,8 +232,19 @@ public final class PhantomClient {
         core.events().post(TickEvent.INSTANCE);
     }
 
+    private boolean greeted;
+
     private void onJoin() {
         session.onJoin();
+        if (!greeted && mc.inGameHud != null) {
+            greeted = true;
+            var gui = core.modules().get(dev.phantom.modules.misc.ClickGuiModule.class);
+            String key = gui == null || gui.getKey() < 0 ? "its keybind"
+                    : net.minecraft.client.util.InputUtil.Type.KEYSYM.createFromCode(gui.getKey()).getLocalizedText().getString();
+            mc.inGameHud.getChatHud().addMessage(net.minecraft.text.Text.literal("[Phantom] ").formatted(net.minecraft.util.Formatting.LIGHT_PURPLE)
+                    .append(net.minecraft.text.Text.literal("Loaded. Press " + key + " in game (no menu open) for the ClickGUI, or use the Phantom button in the pause menu.")
+                            .formatted(net.minecraft.util.Formatting.GRAY)));
+        }
         reconnect.onJoin();
         var profile = session.profile();
         if (profile != null && profile.configProfile != null && !profile.configProfile.equals(core.config().activeProfile())
