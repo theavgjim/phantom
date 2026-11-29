@@ -42,6 +42,7 @@ public final class ClickGuiScreen extends Screen {
     private boolean closing;
     private float scroll, scrollTarget, contentHeight;
     private long lastFrame = System.nanoTime();
+    private final long openedAt = System.currentTimeMillis();
     private String contentKey = "";
     /** Vertical offset of the content while it transitions in. */
     private float contentShift;
@@ -473,7 +474,8 @@ public final class ClickGuiScreen extends Screen {
             return true;
         }
         if (keyCode == settings.getKey() && keyCode != GLFW.GLFW_KEY_UNKNOWN) {
-            close();
+            // Never let the keystroke that opened the GUI (or key repeat) close it again.
+            if (System.currentTimeMillis() - openedAt > 250) close();
             return true;
         }
         return super.keyPressed(input);

@@ -179,10 +179,23 @@ public final class SelfTest implements ClientModInitializer {
             case 51 -> {
                 boolean opened = mc.currentScreen instanceof ClickGuiScreen;
                 if (!opened && System.currentTimeMillis() - keyWaitStart < 20_000) return;
-                check("real Right Shift opens ClickGUI", opened, opened ? "opened via GLFW key event"
-                        : "no ClickGUI after 20 s (screen=" + (mc.currentScreen == null ? "none" : mc.currentScreen.getClass().getSimpleName()) + ")");
                 Files.deleteIfExists(Path.of(mc.runDirectory.getPath(), "awaiting-key"));
-                if (opened) shot(mc, "00-real-key-clickgui");
+                if (!opened) {
+                    check("real Right Shift opens ClickGUI", false, "no ClickGUI after 20 s (screen="
+                            + (mc.currentScreen == null ? "none" : mc.currentScreen.getClass().getSimpleName()) + ")");
+                    stage = 5;
+                    return;
+                }
+                stage = 52;
+                wait = 20; // a full second later it must still be open, not fading out
+            }
+            case 52 -> {
+                boolean stillOpen = mc.currentScreen instanceof ClickGuiScreen
+                        && !(Boolean) getField(mc.currentScreen, "closing");
+                shot(mc, "00-real-key-clickgui");
+                check("real Right Shift opens ClickGUI and it stays open", stillOpen,
+                        stillOpen ? "open and settled 1 s after the key press" : "closed again (screen="
+                                + (mc.currentScreen == null ? "none" : mc.currentScreen.getClass().getSimpleName()) + ")");
                 mc.setScreen(null);
                 stage = 5;
                 wait = 10;
@@ -498,6 +511,12 @@ public final class SelfTest implements ClientModInitializer {
     private boolean farZombieAlive(MinecraftClient mc) {
         return mc.world.getEntitiesByClass(ZombieEntity.class, mc.player.getBoundingBox().expand(20),
                 z -> z.squaredDistanceTo(mc.player) > 100 && z.getHealth() >= z.getMaxHealth()).size() == 1;
+    }
+
+    private static Object getField(Object o, String name) throws Exception {
+        Field f = o.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(o);
     }
 
     private static void setField(Object o, String name, Object value) throws Exception {

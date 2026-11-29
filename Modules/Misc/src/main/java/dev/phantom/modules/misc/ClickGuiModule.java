@@ -28,7 +28,11 @@ public final class ClickGuiModule extends ClientModule {
 
     @Override
     public void onActivate() {
-        if (mc.currentScreen == null) mc.setScreen(new ClickGuiScreen());
+        // Open after Minecraft has finished handling this key press. Opening synchronously meant
+        // the same press was then delivered to the new screen, which treated it as "close".
+        mc.send(() -> {
+            if (mc.currentScreen == null) mc.setScreen(new ClickGuiScreen());
+        });
     }
 
     @Override
